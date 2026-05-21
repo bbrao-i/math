@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>30719 이보람</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-bracket">[</span>
+        <span class="logo-text">p-value</span>
+        <span class="logo-bracket">]</span>
+      </div>
+      <p class="header-sub">객관식 시험 합격기준 계산기</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-label">피셔의 p값 실험 · 이항분포 · 귀무가설</div>
+      <h1 class="hero-title">절반을 맞췄다고<br>절반을 알고 있다고 할 수 있을까?</h1>
+      <p class="hero-desc">
+        피셔의 p값을 이용해, 오지선다 시험에서<br>
+        '찍기'를 고려한 합격 기준을 설계해보자
+      </p>
+    </section>
+
+    <section class="model-card">
+      <div class="model-header">
+        <span class="tag">모델</span>
+        <h2>부분 실력 + 추측 모델</h2>
+      </div>
+      <div class="formula-block">
+        <div class="formula-line">
+          <span class="formula-var">X</span>
+          <span class="formula-eq">=</span>
+          <span class="formula-term">n·r</span>
+          <span class="formula-plus">+</span>
+          <span class="formula-term">Bin(n(1−r), 0.2)</span>
+        </div>
+        <div class="formula-legend">
+          <span><b>n</b> 전체 문제 수</span>
+          <span><b>r</b> 실력으로 해결 가능한 비율</span>
+          <span><b>0.2</b> 오지선다 무작위 정답 확률</span>
+        </div>
+      </div>
+      <div class="hypo-block">
+        <div class="hypo">
+          <span class="hypo-label">H₀(귀무가설)</span>
+          <span class="hypo-text">학생은 문제 중 r%만 이해하고(찍지 않고 답을 맞추고) 나머지는 찍는다</span>
+        </div>
+        <div class="hypo arrow">→</div>
+        <div class="hypo">
+          <span class="hypo-label">기각</span>
+          <span class="hypo-text">P(X ≥ k) &lt; α 이면 "찍었다"는 귀무가설 기각 "이해하고 풀었다" 인정</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="calculator">
+      <div class="calc-left">
+        <div class="input-group">
+          <div class="input-section-label">시험 조건</div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <label for="n">전체 문제 수 <span class="var">n</span></label>
+              <span class="val" id="n-val">20문제</span>
+            </div>
+            <input type="range" id="n" min="5" max="50" value="20" step="1">
+            <div class="slider-ticks"><span>5</span><span>20</span><span>35</span><span>50</span></div>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <label for="mu">평균 점수 <span class="var">μ</span></label>
+              <span class="val" id="mu-val">60점</span>
+            </div>
+            <input type="range" id="mu" min="20" max="100" value="60" step="1">
+            <div class="slider-ticks"><span>20</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="input-section-label">선생님 기준</div>
+
+          <div class="slider-row">
+            <div class="slider-top">
+              <label for="rt">요구 실력 비율 <span class="var">r<sub>T</sub></span></label>
+              <span class="val" id="rt-val">60%</span>
+            </div>
+            <input type="range" id="rt" min="10" max="95" value="50" step="5">
+            <div class="slider-ticks"><span>10%</span><span>40%</span><span>70%</span><span>95%</span></div>
+          </div>
+
+          <div class="alpha-group">
+            <label class="alpha-label">유의수준 <span class="var">α</span></label>
+            <div class="alpha-btns">
+              <button class="alpha-btn" data-a="0.10" onclick="setAlpha(0.10)">0.10</button>
+              <button class="alpha-btn active" data-a="0.05" onclick="setAlpha(0.05)">0.05</button>
+              <button class="alpha-btn" data-a="0.01" onclick="setAlpha(0.01)">0.01</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-right">
+        <div class="result-section">
+          <div class="result-label">평균 기반 추정</div>
+          <div class="result-cards">
+            <div class="rcard">
+              <div class="rcard-val" id="r-hat">—</div>
+              <div class="rcard-key">추정 실력 r̂</div>
+            </div>
+            <div class="rcard accent-blue">
+              <div class="rcard-val" id="cut-avg">—</div>
+              <div class="rcard-key">평균 기반 합격기준</div>
+            </div>
+            <div class="rcard">
+              <div class="rcard-val" id="chance-avg">—</div>
+              <div class="rcard-key">우연 합격 확률</div>
+            </div>
+          </div>
+          <div class="warn-msg" id="r-warn"></div>
+        </div>
+
+        <div class="result-divider"></div>
+
+        <div class="result-section">
+          <div class="result-label">선생님 기준</div>
+          <div class="result-cards">
+            <div class="rcard">
+              <div class="rcard-val" id="exp-t">—</div>
+              <div class="rcard-key">기대 정답 수</div>
+            </div>
+            <div class="rcard accent-green">
+              <div class="rcard-val" id="cut-t">—</div>
+              <div class="rcard-key">선생님 기준 합격기준</div>
+            </div>
+            <div class="rcard">
+              <div class="rcard-val" id="chance-t">—</div>
+              <div class="rcard-key">우연 합격 확률</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict-box" id="verdict-box"></div>
+      </div>
+    </section>
+
+    <section class="table-section">
+      <div class="table-header">
+        <h3>점수별 상세 분석</h3>
+        <div class="legend">
+          <span class="leg avg-leg">평균 커트</span>
+          <span class="leg cut-leg">선생 커트</span>
+          <span class="leg both-leg">일치</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>맞힌 수</th>
+              <th>점수</th>
+              <th>p값 (평균 r̂)</th>
+              <th>p값 (선생 r<sub>T</sub>)</th>
+              <th>귀무가설 (평균)</th>
+              <th>귀무가설 (선생)</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="limit-section">
+      <div class="limit-header">
+        <span class="tag tag-gray">모델 한계</span>
+        <h3></h3>
+      </div>
+      <div class="limit-grid">
+        <div class="limit-item">
+          <div class="limit-num">01</div>
+          <div class="limit-text">이 모델은 오지선다에서 "모르는 문제는 완전 무작위(p=0.2)"를 가정하지만, 실제로는 선지 중 일부는 답에서 제거할 수도 있습니다.</div>
+        </div>
+        <div class="limit-item">
+          <div class="limit-num">02</div>
+          <div class="limit-text">n·r을 확정값으로 처리했으나, 실제 실력 발휘 같은 것들을 정해진 확률로 나타낼 수 없습니다.</div>
+        </div>
+        <div class="limit-item">
+          <div class="limit-num">03</div>
+          <div class="limit-text">평균 점수로 추정한 r̂은 집단 전체의 평균 점수이며, 개별 학생의 실력 분포는 반영하지 않습니다.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>피셔의 p값 · 이항분포 기반 커트라인 설계</span>
+      <span>충남삼성고 확률과통계 수행평가</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
